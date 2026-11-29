@@ -86,4 +86,14 @@ class User extends Authenticatable {
     public static function szervizek() {
         return DB::table('szerviz')->select('*')->get();
     }
+
+    // DOLGOZOK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function dolgozok() {
+        return DB::table('dolgozo')->select('*')->get();
+    }
+
+    // JARMUTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function jarmutorles(int $jarmuId) {
+        return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->delete();
+    }
 }
