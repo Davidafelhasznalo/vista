@@ -107,4 +107,15 @@ class AuthController extends Controller {
         $dolgozok = User::dolgozok();
         return response()->json($dolgozok, 200, [], JSON_UNESCAPED_UNICODE);
     }
+
+    // JARMUTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function deletevehicle(Request $request) {
+        $jarmuId = $request->json('jarmuId');
+        if (empty($jarmuId)) {
+            return response()->json(['valasz' => 'Hiba történt a törlés során!'], 404, [], JSON_UNESCAPED_UNICODE); 
+        }
+
+        $sikeresVoltE = User::jarmutorles($jarmuId);
+        return response()->json($sikeresVoltE, 200, [], JSON_UNESCAPED_UNICODE);
+    }
 }

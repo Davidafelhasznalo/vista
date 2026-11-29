@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
+import { Navigate } from 'react-router-dom';
 import GetVehicles from "./Getvehicles";
 import GetTrips from "./GetTrips";
 import GetServices from './GetServices';
 import GetUsers from './GetUsers';
+import DeleteVehicle from "./DeleteVehicle";
 
 const Vehicles = () => {
     const [jarmuvek, setJarmuvek] = useState([]);
@@ -11,11 +13,17 @@ const Vehicles = () => {
     const [dolgozok, setDolgozok] = useState([]);
 
     const tablazatGomb1 = () => {
-        console.log("ASD1");
+        return <Navigate to="/registration" replace/>;
     }
 
-    const tablazatGomb2 = () => {
-        console.log("ASD2");
+    const torles = async (jarmu_id) => {
+        const szandekMegerositese = window.confirm("Biztosan törölni szeretné a járművet?");
+        if (szandekMegerositese) {
+            await DeleteVehicle(jarmu_id);
+        }
+        else {
+            alert("A törlési folyamat leállt!");
+        }
     }
 
     const statusz = (jarmu) => {
@@ -59,7 +67,7 @@ const Vehicles = () => {
                 <td className="border border-gray-300">{statusz(jarmu)[0]}</td>
                 <td className="border border-gray-300">{statusz(jarmu)[1]}</td>
                 <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={tablazatGomb1}>Szerkesztés</button></td>
-                <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={tablazatGomb2}>Törlés</button></td>
+                <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={() => torles(jarmu.jarmu_id)}>Törlés</button></td>
             </tr>));
     }
 
