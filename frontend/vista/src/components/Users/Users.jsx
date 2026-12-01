@@ -44,22 +44,21 @@ const Users = () => {
         navigate('/registration'); // átmeneti, a szerkesztő oldal még nincs kész
     }
 
-    // még nem kész
-    // const torles = async (dolgozo) => {
-    //     const szandekMegerositese = window.confirm(`Biztosan törölni szeretné a következő felhasználót: ${dolgozo.vez_nev} ${dolgozo.ker_nev}?`);
-    //     if (szandekMegerositese) {
-    //         const sikeres = await DeleteUser(dolgozo.dolgozo_id);
-    //         if (sikeres) {
-    //             await betoltes();
-    //         }
-    //         else {
-    //             alert("A törlés nem sikerült!");
-    //         }
-    //     }
-    //     else {
-    //         alert("A törlési folyamat leállt!");
-    //     }
-    // }
+    const torles = async (dolgozo) => {
+        const szandekMegerositese = window.confirm(`Biztosan törölni szeretné a következő felhasználót: ${dolgozo.vez_nev} ${dolgozo.ker_nev}?`);
+        if (szandekMegerositese) {
+            const sikeres = await DeleteUser(dolgozo.dolgozo_id);
+            if (sikeres) {
+                await betoltes();
+            }
+            else {
+                alert("A törlés nem sikerült!");
+            }
+        }
+        else {
+            alert("A törlési folyamat leállt!");
+        }
+    }
 
     const szurt = dolgozok.filter(dolg => {
         const keresett = kereso.trim().toLowerCase();
