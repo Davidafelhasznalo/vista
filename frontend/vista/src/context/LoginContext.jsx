@@ -3,7 +3,7 @@ import { useState, createContext, useContext } from 'react';
 
 const AuthContext = createContext();
 
-const API_URL = 'http://localhost:9000/api';
+const API_URL = 'http://localhost:8000/api';
 
 export function AuthProvider({ children }) {
     const [token, setToken] = useState(localStorage.getItem('token'));
