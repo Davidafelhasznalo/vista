@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Navigate } from 'react-router-dom';
-import GetVehicles from "./Getvehicles";
+import GetVehicles from "./GetVehicles";
 import GetTrips from "./GetTrips";
 import GetServices from './GetServices';
 import GetUsers from './GetUsers';
