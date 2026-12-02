@@ -3,7 +3,6 @@ const GetVehicle = async (id) => {
         const httpKapcsolat = await fetch(`/api/vehicle?vehicleId=${id}`);
         if (httpKapcsolat.ok) {
             const jarmu = await httpKapcsolat.json();
-            console.log(httpKapcsolat);
             return jarmu;
         }
         else {
