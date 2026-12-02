@@ -6,6 +6,7 @@ import Home from './components/LandingPage/Home.jsx';
 import Login from './components/Login/Login.jsx';
 import Registration from './components/Registration/Registration.jsx';
 import Vehicles from './components/Vehicles/Vehicles.jsx';
+import Users from './components/Users/Users.jsx';
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path='login' element={<Login />} />
               <Route path='registration' element={<Registration />} />
+              <Route path='users' element={<Users />} />
               <Route path='vehicles' element={<Vehicles />} />
             </Routes>
           </div>

@@ -24,7 +24,7 @@ const beviteli =
 const Login = () => {
     const username = useRef();
     const password = useRef();
-    const { isLogged, login } = useAuth();
+    const { isLogged, isAdmin, login } = useAuth();
     const [hiba, setHiba] = useState('');
     const [mutat, setMutat] = useState(false);
 
@@ -40,7 +40,7 @@ const Login = () => {
     }
 
     if (isLogged) {
-        return <Navigate to="/" replace />; // még csak a landingra visz, ÁTIRNI!!!!!!
+        return <Navigate to={isAdmin ? "/users" : "/vehicles"} replace />;
     }
 
     return (

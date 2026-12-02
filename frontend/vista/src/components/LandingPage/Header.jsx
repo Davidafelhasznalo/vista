@@ -42,9 +42,9 @@ const Header = () => {
                     </button>
 
                     {isLogged ? (
-                        <button onClick={handleLogout} className={gomb}>
+                        <NavLink to="/login" onClick={handleLogout} className={gomb}>
                             Kijelentkezés
-                        </button>
+                        </NavLink>
                     ) : pathname === '/login' ? (
                         <NavLink to="/" className={gomb}>
                             Vissza
