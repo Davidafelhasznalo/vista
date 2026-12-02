@@ -3,7 +3,6 @@ import { useState, createContext, useContext } from 'react';
 
 const AuthContext = createContext();
 
-const API_URL = 'http://localhost:8000/api';
 
 export function AuthProvider({ children }) {
     const [token, setToken] = useState(localStorage.getItem('token'));
@@ -14,7 +13,7 @@ export function AuthProvider({ children }) {
 
     const login = async (email, password) => {
         try {
-            const httpKapcsolat = await fetch(`${API_URL}/login`, {
+            const httpKapcsolat = await fetch(`api/login`, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -51,7 +50,7 @@ export function AuthProvider({ children }) {
 
     const logout = async () => {
         try {
-            const httpKapcsolat = await fetch(`${API_URL}/logout`, {
+            const httpKapcsolat = await fetch(`api/logout`, { 
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
