@@ -1,6 +1,6 @@
 const GetTrips = async () => {
     try {
-        const httpKapcsolat = await fetch('http://localhost:8000/api/trips');
+        const httpKapcsolat = await fetch('/api/trips');
         if (httpKapcsolat.ok) {
             const fuvarok = await httpKapcsolat.json();
             return fuvarok;

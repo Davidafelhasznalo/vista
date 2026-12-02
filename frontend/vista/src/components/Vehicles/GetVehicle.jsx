@@ -1,6 +1,6 @@
 const GetVehicle = async (id) => {
     try {
-        const httpKapcsolat = await fetch(`http://localhost:8000/api/vehicle?vehicleId=${id}`);
+        const httpKapcsolat = await fetch(`/api/vehicle?vehicleId=${id}`);
         if (httpKapcsolat.ok) {
             const jarmu = await httpKapcsolat.json();
             console.log(httpKapcsolat);

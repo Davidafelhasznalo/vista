@@ -1,6 +1,6 @@
 const GetRoles = async () => {
     try {
-        const httpKapcsolat = await fetch('http://localhost:8000/api/roles');
+        const httpKapcsolat = await fetch('/api/roles');
         if (httpKapcsolat.ok) {
             const szerepkorok = await httpKapcsolat.json();
             return szerepkorok;

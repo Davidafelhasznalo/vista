@@ -1,7 +1,7 @@
 const DeleteVehicle = async (deleteItemId) => {
     try {
         console.log('deleteItemId');
-        const httpKapcsolat = await fetch('http://localhost:8000/api/deletevehicle', {
+        const httpKapcsolat = await fetch('/api/deletevehicle', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',

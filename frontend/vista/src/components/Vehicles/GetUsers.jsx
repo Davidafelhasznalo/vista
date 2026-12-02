@@ -1,6 +1,6 @@
 const GetUsers = async () => {
     try {
-        const httpKapcsolat = await fetch('http://localhost:8000/api/users');
+        const httpKapcsolat = await fetch('/api/users');
         if (httpKapcsolat.ok) {
             const dolgozok = await httpKapcsolat.json();
             return dolgozok;

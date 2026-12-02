@@ -13,7 +13,7 @@ export function AuthProvider({ children }) {
 
     const login = async (email, password) => {
         try {
-            const httpKapcsolat = await fetch(`api/login`, {
+            const httpKapcsolat = await fetch(`/api/login`, {
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -21,7 +21,7 @@ export function AuthProvider({ children }) {
                 },
                 body: JSON.stringify({
                     "email": email,
-                    "password": password
+                    "password": password 
                 })
             });
 
@@ -50,7 +50,7 @@ export function AuthProvider({ children }) {
 
     const logout = async () => {
         try {
-            const httpKapcsolat = await fetch(`api/logout`, { 
+            const httpKapcsolat = await fetch(`/api/logout`, { 
                 method: 'POST',
                 headers: {
                     'Accept': 'application/json',
