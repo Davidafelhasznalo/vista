@@ -5,6 +5,7 @@ import GetTrips from "./GetTrips";
 import GetServices from './GetServices';
 import GetUsers from './GetUsers';
 import DeleteVehicle from "./DeleteVehicle";
+import ModifyVehicle from "./ModifyVehicle";
 
 const Vehicles = () => {
     const [jarmuvek, setJarmuvek] = useState([]);
@@ -12,14 +13,17 @@ const Vehicles = () => {
     const [szervizek, setSzervizek] = useState([]);
     const [dolgozok, setDolgozok] = useState([]);
 
-    const tablazatGomb1 = () => {
-        return <Navigate to="/registration" replace/>;
+    const szerkesztes = (jarmu_id) => {
+        // return <Navigate to="/vehicles/modify" replace/>;
+        // console.log("ASD342");
+        return <ModifyVehicle jarmuId={jarmu_id}/>;
     }
 
     const torles = async (jarmu_id) => {
         const szandekMegerositese = window.confirm("Biztosan törölni szeretné a járművet?");
         if (szandekMegerositese) {
             await DeleteVehicle(jarmu_id);
+            setJarmuvek(prevJarmuvek => prevJarmuvek.filter((jarmu) => jarmu.jarmu_id != jarmu_id ))
         }
         else {
             alert("A törlési folyamat leállt!");
@@ -66,7 +70,7 @@ const Vehicles = () => {
                 <td className="border border-gray-300">{jarmu.futott_km} km</td>
                 <td className="border border-gray-300">{statusz(jarmu)[0]}</td>
                 <td className="border border-gray-300">{statusz(jarmu)[1]}</td>
-                <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={tablazatGomb1}>Szerkesztés</button></td>
+                <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={() => szerkesztes(jarmu.jarmu_id)}>Szerkesztés</button></td>
                 <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={() => torles(jarmu.jarmu_id)}>Törlés</button></td>
             </tr>));
     }

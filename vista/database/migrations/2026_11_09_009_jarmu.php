@@ -10,6 +10,7 @@ return new class extends Migration {
             $table->increments('jarmu_id');
             $table->unsignedInteger('jarmu_kat_id');
             $table->unsignedInteger('park_hely_id')->nullable();
+            $table->boolean('aktiv')->default(true);
             $table->double('futott_km');
             $table->text('marka');
             $table->text('tipus');
@@ -19,9 +20,9 @@ return new class extends Migration {
             $table->date('muszaki_lejarat');
             $table->integer('tankterfogat');
             $table->integer('sajat_tomeg');
-            $table->char('uzemanyag_tipus');
-            $table->char('rendszama');
-            $table->char('alvazszam');
+            $table->string('uzemanyag_tipus', 15);
+            $table->string('rendszama', 15);
+            $table->string('alvazszam', 15);
             $table->integer('hengerurtartalom');
             $table->integer('max_teljesitmeny');
 

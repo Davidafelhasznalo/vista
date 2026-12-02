@@ -74,7 +74,7 @@ class User extends Authenticatable {
 
     // JARMUVEK - meg ki kell szervezni kulon fajlba (most csak proba van)
     public static function jarmuvek() {
-        return DB::table('jarmu')->select('*')->get();
+        return DB::table('jarmu')->where('aktiv', '=', true)->get();
     }
 
     // FUVAROK - meg ki kell szervezni kulon fajlba (most csak proba van)
@@ -94,6 +94,8 @@ class User extends Authenticatable {
 
     // JARMUTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
     public static function jarmutorles(int $jarmuId) {
-        return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->delete();
+        return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->update([
+            'aktiv' => false
+        ]);
     }
 }
