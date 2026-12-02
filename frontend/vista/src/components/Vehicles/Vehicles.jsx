@@ -1,22 +1,20 @@
 import { useState, useEffect } from "react";
-import { Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import GetVehicles from "./GetVehicles";
 import GetTrips from "./GetTrips";
 import GetServices from './GetServices';
 import GetUsers from './GetUsers';
 import DeleteVehicle from "./DeleteVehicle";
-import ModifyVehicle from "./ModifyVehicle";
 
 const Vehicles = () => {
     const [jarmuvek, setJarmuvek] = useState([]);
     const [fuvarok, setFuvarok] = useState([]);
     const [szervizek, setSzervizek] = useState([]);
     const [dolgozok, setDolgozok] = useState([]);
+    const navigate = useNavigate();
 
     const szerkesztes = (jarmu_id) => {
-        // return <Navigate to="/vehicles/modify" replace/>;
-        // console.log("ASD342");
-        return <ModifyVehicle jarmuId={jarmu_id}/>;
+        navigate(`modify/${jarmu_id}`);
     }
 
     const torles = async (jarmu_id) => {
