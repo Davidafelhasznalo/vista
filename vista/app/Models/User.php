@@ -98,4 +98,9 @@ class User extends Authenticatable {
             'aktiv' => false
         ]);
     }
+
+    // JARMU - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function jarmu(int $jarmuId) {
+        return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->first();
+    }
 }

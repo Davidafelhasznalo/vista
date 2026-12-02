@@ -118,4 +118,14 @@ class AuthController extends Controller {
         $sikeresVoltE = User::jarmutorles($jarmuId);
         return response()->json($sikeresVoltE, 200, [], JSON_UNESCAPED_UNICODE);
     }
+
+    // JARMU - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function vehicle(Request $request) {
+        $jarmuId = $request->query('vehicleId');
+        if (empty($jarmuId)) {
+            return response()->json(['hiba' => 'Hiányzó ID'], 400);
+        }
+        $jarmu = User::jarmu((int) $jarmuId);
+        return response()->json($jarmu, 200, [], JSON_UNESCAPED_UNICODE);
+    }
 }
