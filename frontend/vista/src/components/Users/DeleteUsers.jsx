@@ -1,6 +1,6 @@
 const DeleteUser = async (deleteItemId) => {
     try {
-        const httpKapcsolat = await fetch('http://localhost:8000/api/deleteuser', {
+        const httpKapcsolat = await fetch('/api/deleteuser', {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',

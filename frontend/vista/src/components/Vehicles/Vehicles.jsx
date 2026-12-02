@@ -11,6 +11,7 @@ const Vehicles = () => {
     const [fuvarok, setFuvarok] = useState([]);
     const [szervizek, setSzervizek] = useState([]);
     const [dolgozok, setDolgozok] = useState([]);
+    const [kereso, setKereso] = useState('');
     const navigate = useNavigate();
 
     const szerkesztes = (jarmu_id) => {
@@ -59,10 +60,15 @@ const Vehicles = () => {
         }
         return statuszVissza;   
     }
+    
+    const szurtJarmuvek = jarmuvek.filter(jarmu => {
+        const keresett = kereso.trim().toLowerCase();
+        return jarmu.rendszama.toLowerCase().includes(keresett) || `${jarmu.marka} ${jarmu.tipus}`.toLowerCase().includes(keresett);
+    });
 
     const jarmuvekListazasa = () => {
-        return(jarmuvek.map((jarmu) => 
-            <tr key={jarmu.jarmu_id} value={jarmu.jarmu_id}>
+        return(szurtJarmuvek.map((jarmu) => 
+            <tr key={jarmu.jarmu_id}>
                 <td className="border border-gray-300">{jarmu.rendszama}</td>
                 <td className="border border-gray-300">{jarmu.marka} {jarmu.tipus}</td>
                 <td className="border border-gray-300">{jarmu.futott_km} km</td>
@@ -71,27 +77,6 @@ const Vehicles = () => {
                 <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={() => szerkesztes(jarmu.jarmu_id)}>Szerkesztés</button></td>
                 <td className="border border-gray-300 text-center"><button value={jarmu.jarmu_id} onClick={() => torles(jarmu.jarmu_id)}>Törlés</button></td>
             </tr>));
-    }
-
-    const tablazatGeneralo = () => {
-        return(
-            <table className="table-auto border-separate border border-gray-400 w-3/4 margin mx-auto">
-                <thead>
-                    <tr>
-                        <th className="border border-gray-300">Rendszám</th>
-                        <th className="border border-gray-300">Jármű</th>
-                        <th className="border border-gray-300">Futott</th>
-                        <th className="border border-gray-300">Státusz</th>
-                        <th className="border border-gray-300">Használó</th>
-                        <th className="border border-gray-300">Művelet_1</th>
-                        <th className="border border-gray-300">Művelet_2</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {jarmuvekListazasa()}
-                </tbody>
-            </table>
-        );
     }
 
     useEffect(() => {
@@ -107,6 +92,36 @@ const Vehicles = () => {
         } 
         betoltes();
     }, []);
+
+    const tablazatGeneralo = () => {
+        return(
+            <>
+                <input
+                    type="text"
+                    placeholder="Keresés rendszámra vagy járműre..."
+                    className="w-1/2 border border-gray-400 px-2"
+                    value={kereso}
+                    onChange={(e) => setKereso(e.target.value)}
+                />
+                <table className="table-auto border-separate border border-gray-400 w-3/4 margin mx-auto">
+                    <thead>
+                        <tr>
+                            <th className="border border-gray-300">Rendszám</th>
+                            <th className="border border-gray-300">Jármű</th>
+                            <th className="border border-gray-300">Futott</th>
+                            <th className="border border-gray-300">Státusz</th>
+                            <th className="border border-gray-300">Használó</th>
+                            <th className="border border-gray-300">Művelet_1</th>
+                            <th className="border border-gray-300">Művelet_2</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {jarmuvekListazasa()}
+                    </tbody>
+                </table>
+            </>
+        );
+    }
 
     return(
         tablazatGeneralo()
