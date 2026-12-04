@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import GetVehicle from './GetVehicle';
+import SendModifiedData from './SendModifiedData';
 
 const ModifyVehicle = () => {
     const { id } = useParams();
@@ -16,10 +17,12 @@ const ModifyVehicle = () => {
         betoltes();
     }, []);
 
-
+    const adatMentes = async (e) => {
+        SendModifiedData(jarmuAdatok);
+    }
 
     return (
-        <form>
+        <form onSubmit={(e) => e.preventDefault()}>
             <label>
                 Rendszám:
                 <input
@@ -146,6 +149,7 @@ const ModifyVehicle = () => {
                 />
             </label>
             <br/>
+            <button type="submit" onClick={adatMentes}>Mentés</button>
         </form>
     );
 }
