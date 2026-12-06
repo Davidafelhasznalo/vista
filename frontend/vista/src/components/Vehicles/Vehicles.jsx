@@ -1,13 +1,14 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from 'react-router-dom';
 import GetVehicles from "./GetVehicles";
 import GetTrips from "./GetTrips";
 import GetServices from './GetServices';
 import GetUsers from './GetUsers';
 import DeleteVehicle from "./DeleteVehicle";
+import CalculateState from "./CalculateState";
 
 const Vehicles = () => {
-    const [osszesJarmuadat, setOsszesJarmuadat] = useState([]);
+    // const [osszesJarmuadat, setOsszesJarmuadat] = useState([]);
     const [jarmuvek, setJarmuvek] = useState([]);
     const [fuvarok, setFuvarok] = useState([]);
     const [szervizek, setSzervizek] = useState([]);
@@ -34,40 +35,7 @@ const Vehicles = () => {
         else {
             alert("A törlési folyamat leállt!");
         }
-    }
-
-    const statusz = (jarmu) => {
-        const jarmuFuvarjai = fuvarok.filter(fuv => fuv.jarmu_id == jarmu.jarmu_id);
-        const jarmuSzervizei = szervizek.filter(szer => szer.jarmu_id == jarmu.jarmu_id);
-        let statuszVissza = ["Szabad", "---"];
-        let aktDatObj = new Date();
-        const aktDatum = new Date(`${aktDatObj.getFullYear()}-${(aktDatObj.getMonth() + 1)}-${aktDatObj.getDate()}`);
-        for (let i = 0; i < jarmuSzervizei.length; i++) {
-            const kezdDatum = new Date(jarmuSzervizei[i].jav_kezd_datum);
-            const befDatum = new Date(jarmuSzervizei[i].jav_bef_datum);
-            if (kezdDatum < aktDatum && befDatum > aktDatum) {
-                statuszVissza[0] = "Szervízben";
-                return statuszVissza;
-            }
-        }
-        for (let i = 0; i < jarmuFuvarjai.length; i++) {
-            const indDatum = new Date(jarmuFuvarjai[i].indulas_datum);
-            const erkDatum = new Date(jarmuFuvarjai[i].erkezes_datum);
-            if (indDatum <= aktDatum && erkDatum >= aktDatum) {
-                statuszVissza[0] = "Használatban";
-                const aktHasznalo = dolgozok.find(dolg => dolg.dolgozo_id == jarmuFuvarjai[i].dolgozo_id);
-                if (aktHasznalo) {
-                    statuszVissza[1] = `${aktHasznalo.vez_nev} ${aktHasznalo.ker_nev}`;
-                }
-                else {
-                    statuszVissza[1] = "Ismeretlen felhasználó!";
-                }
-                return statuszVissza;
-            }
-        }
-        return statuszVissza;   
-    }
-    
+    }    
     
     const jarmuvekListazasa = () => {
         return(szurtJarmuvek.map((jarmu) => 
@@ -134,24 +102,24 @@ const Vehicles = () => {
     }, []);
                 
                 
-    useEffect(() => {
-        const kiegeszitettAdatok = jarmuvek.map(jarmu => {
-            const aktStatusz = statusz(jarmu);
+    const osszesJarmuadat = useMemo(() => {
+        return jarmuvek.map(jarmu => {
+            const aktStatusz = CalculateState(jarmu, fuvarok, szervizek, dolgozok);
             return {
                 ...jarmu,
                 teljes_nev: `${jarmu.marka} ${jarmu.tipus}`,
                 statusz: aktStatusz[0],
                 akt_hasznalo: aktStatusz[1]
-            }
+            };
         });
-        setOsszesJarmuadat(kiegeszitettAdatok);
     }, [jarmuvek, fuvarok, szervizek, dolgozok]);
-
 
     const szurtJarmuvek = osszesJarmuadat
         .filter(jarmu => {
             const keresett = kereso.trim().toLowerCase();
-            return jarmu.rendszama.toLowerCase().includes(keresett) || jarmu.teljes_nev.toLowerCase().includes(keresett);
+            const rendszam = (jarmu.rendszama ?? "").toLowerCase();
+            const nev = (jarmu.teljes_nev ?? "").toLowerCase();
+            return rendszam.includes(keresett) || nev.includes(keresett);
         })
         .sort(rendezesiFuggveny);
                 
