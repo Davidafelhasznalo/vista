@@ -108,4 +108,7 @@ class User extends Authenticatable {
     public static function jarmu(int $jarmuId) {
         return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->first();
     }
+
+    // JARMU MODOSITAS - meg ki kell szervezni kulon fajlba (most csak proba van)
+
 }

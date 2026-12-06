@@ -13,6 +13,7 @@ Route::get('/services', [AuthController::class, 'services']);
 Route::post('/deletevehicle', [AuthController::class, 'deletevehicle']);
 Route::post('/deleteuser', [AuthController::class, 'deleteuser']);
 Route::get('/vehicle', [AuthController::class, 'vehicle']);
+Route::post('/modifyvehicle', [AuthController::class, 'modifyvehicle']);
 
 // vegett utvonalak, csak bejelenkezes utan valnak elerhetove
 Route::middleware('auth:sanctum')->group(function () {  

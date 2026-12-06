@@ -139,4 +139,7 @@ class AuthController extends Controller {
         $jarmu = User::jarmu((int) $jarmuId);
         return response()->json($jarmu, 200, [], JSON_UNESCAPED_UNICODE);
     }
+
+    // JARMU MODOSITAS - meg ki kell szervezni kulon fajlba (most csak proba van)
+
 }
