@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 
+use function Termwind\parse;
+
 class AuthController extends Controller {
     // BEJELENKEZES
     public function login(Request $request): JsonResponse {
@@ -141,5 +143,11 @@ class AuthController extends Controller {
     }
 
     // JARMU MODOSITAS - meg ki kell szervezni kulon fajlba (most csak proba van)
-
+    public function modifyvehicle(Request $request) {
+        $jarmuAdatok = $request->json()->all();
+        $jarmuId = $jarmuAdatok['jarmu_id'];
+        unset($jarmuAdatok['jarmu_id']);
+        $sikeresseg = User::jarmuAdatModositas($jarmuId, $jarmuAdatok);
+        return response()->json(['valasz'=> $sikeresseg]);
+    }
 }
