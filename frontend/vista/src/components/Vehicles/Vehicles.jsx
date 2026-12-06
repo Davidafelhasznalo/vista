@@ -8,7 +8,6 @@ import DeleteVehicle from "./DeleteVehicle";
 import CalculateState from "./CalculateState";
 
 const Vehicles = () => {
-    // const [osszesJarmuadat, setOsszesJarmuadat] = useState([]);
     const [jarmuvek, setJarmuvek] = useState([]);
     const [fuvarok, setFuvarok] = useState([]);
     const [szervizek, setSzervizek] = useState([]);
@@ -53,6 +52,22 @@ const Vehicles = () => {
                 </td>
             </tr>));
     }
+
+    const jarmuKartya = (jarmu) => {
+        return (
+            <div key={jarmu.jarmu_id} className="border border-gray-300 rounded p-4 mb-3 bg-white">
+                <div className="font-bold text-lg">{jarmu.rendszama}</div>
+                <div>{jarmu.marka} {jarmu.tipus}</div>
+                <div>{jarmu.futott_km} km</div>
+                <div>Státusz: {jarmu.statusz}</div>
+                <div>Használó: {jarmu.akt_hasznalo}</div>
+                <div className="flex gap-2 mt-3">
+                    <button onClick={() => szerkesztes(jarmu.jarmu_id)}>Szerkesztés</button>
+                    <button onClick={() => torles(jarmu.jarmu_id)}>Törlés</button>
+                </div>
+            </div>
+        )
+    };
 
     const rendezesiFuggveny = (a, b) => {
         const { oszlop, irany, tipus } = rendezes;
@@ -121,7 +136,7 @@ const Vehicles = () => {
             const nev = (jarmu.teljes_nev ?? "").toLowerCase();
             return rendszam.includes(keresett) || nev.includes(keresett);
         })
-        .sort(rendezesiFuggveny);
+        .sort((a, b) => rendezesiFuggveny(a, b));
                 
     const tablazatGeneralo = () => {
         return(
@@ -129,36 +144,48 @@ const Vehicles = () => {
                 <input
                     type="text"
                     placeholder="Keresés rendszámra vagy járműre..."
-                    className="w-1/2 border border-gray-400 px-2"
+                    className="w-full md:w-1/2 border border-gray-400 px-2 mx-auto my-auto block rounded"
                     value={kereso}
                     onChange={(e) => setKereso(e.target.value)}
                 />
-                <table className="table-auto border-separate border border-gray-400 w-3/4 margin mx-auto">
-                    <thead>
-                        <tr>
-                            <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "rendszama")}>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                            </th>
-                            <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "teljes_nev")}>Jármű {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                            </th>
-                            <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('i', "futott_km")}>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                            </th>
-                            <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('e', "statusz")}>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                            </th>
-                            <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                            </th>                            
-                            <th className="border border-gray-300">Művelet_1</th>
-                            <th className="border border-gray-300">Művelet_2</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {jarmuvekListazasa()}
-                    </tbody>
-                </table>
+                <div className="hidden md:block">
+                    <table className="table-auto border-separate border border-gray-400 w-3/4 margin mx-auto">
+                        <thead>
+                            <tr>
+                                <th className="border border-gray-300">
+                                    <button onClick={() => jarmuvekRendezese('s', "rendszama")}>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                </th>
+                                <th className="border border-gray-300">
+                                    <button onClick={() => jarmuvekRendezese('s', "teljes_nev")}>Jármű {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                </th>
+                                <th className="border border-gray-300">
+                                    <button onClick={() => jarmuvekRendezese('i', "futott_km")}>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                </th>
+                                <th className="border border-gray-300">
+                                    <button onClick={() => jarmuvekRendezese('e', "statusz")}>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                </th>
+                                <th className="border border-gray-300">
+                                    <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                </th>                            
+                                <th className="border border-gray-300">Művelet_1</th>
+                                <th className="border border-gray-300">Művelet_2</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {jarmuvekListazasa()}
+                        </tbody>
+                    </table>
+                </div>
+                <div className="mx-4 my-4 block md:hidden">
+                    <button onClick={() => jarmuvekRendezese('s', "rendszama")}>Rendszám rendezése</button><br/>
+                    <button onClick={() => jarmuvekRendezese('s', "teljes_nev")}>Jármű rendezése</button><br/>
+                    <button onClick={() => jarmuvekRendezese('i', "futott_km")}>Futott km rendezése</button><br/>
+                    <button onClick={() => jarmuvekRendezese('e', "statusz")}>Státusz rendezése</button><br/>
+                    <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó rendezése</button>
+                </div>
+                <div className="mx-4 block md:hidden">
+                    {szurtJarmuvek.map(jarmuKartya)}
+                </div>
             </>
         );
     }
