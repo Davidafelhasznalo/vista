@@ -14,8 +14,9 @@ const Vehicles = () => {
     const [dolgozok, setDolgozok] = useState([]);
     const [kereso, setKereso] = useState('');
     const [rendezes, setRendezes] = useState({
-            oszlop: "",
-            irany: true
+        oszlop: "",
+        irany: true,
+        tipus: "s"
     });
     const navigate = useNavigate();
     
@@ -67,11 +68,7 @@ const Vehicles = () => {
         return statuszVissza;   
     }
     
-    const szurtJarmuvek = osszesJarmuadat.filter(jarmu => {
-        const keresett = kereso.trim().toLowerCase();
-        return jarmu.rendszama.toLowerCase().includes(keresett) || jarmu.teljes_nev.toLowerCase().includes(keresett);
-    });
-
+    
     const jarmuvekListazasa = () => {
         return(szurtJarmuvek.map((jarmu) => 
             <tr key={jarmu.jarmu_id}>
@@ -89,29 +86,39 @@ const Vehicles = () => {
             </tr>));
     }
 
+    const rendezesiFuggveny = (a, b) => {
+        const { oszlop, irany, tipus } = rendezes;
+        if (!oszlop) {
+            return 0;
+        }
+
+        let eredmeny;
+        if (tipus === "i") {
+            eredmeny = Number(a[oszlop]) - Number(b[oszlop]);
+        } 
+        else if (tipus === "e") {
+            const statuszRangsor = {
+                "Szabad": 1,
+                "Használatban": 2,
+                "Szervízben": 3
+            };
+            eredmeny = statuszRangsor[a[oszlop]] - statuszRangsor[b[oszlop]];
+        }
+        else {
+            eredmeny = String(a[oszlop]).localeCompare(String(b[oszlop]), "hu");
+        }
+        return irany ? eredmeny : -eredmeny;
+    };
+    
     const jarmuvekRendezese = (tipus, oszlop) => {
         const ujIrany = (rendezes.oszlop === oszlop) ? !rendezes.irany : true;
-        setRendezes({
-            oszlop: oszlop,
-            irany: ujIrany 
+        setRendezes({ 
+            oszlop, 
+            irany: ujIrany, 
+            tipus 
         });
-
-        szurtJarmuvek = szurtJarmuvek.sort((a, b) => {
-            switch (tipus) {
-                case "s":
-                    return rendezes.irany ? String(a[oszlop]).localeCompare(String(b[oszlop]), "hu") : String(b[oszlop]).localeCompare(String(a[oszlop]), "hu");
-                case "i":
-                    return rendezes.irany ? a[oszlop] - b[oszlop] : b[oszlop] - a[oszlop];
-                case "b":
-                    const aStatusz = a.statusz[0];
-                    const bStatusz = b.statusz[0];
-                    return rendezes.irany ? String(aStatusz).localeCompare(String(bStatusz), "hu") : String(bStatusz).localeCompare(String(aStatusz), "hu");
-            }
-            const eredmeny = String(a[oszlop]).localeCompare(String(b[oszlop]), "hu");
-            return rendezes.irany ? eredmeny : -eredmeny;
-        });
-    }
-
+    };
+                
     useEffect(() => {
         const betoltes = async () => {
             const jarmuAdatok = await GetVehicles();
@@ -125,8 +132,8 @@ const Vehicles = () => {
         };
         betoltes();
     }, []);
-
-
+                
+                
     useEffect(() => {
         const kiegeszitettAdatok = jarmuvek.map(jarmu => {
             const aktStatusz = statusz(jarmu);
@@ -140,6 +147,14 @@ const Vehicles = () => {
         setOsszesJarmuadat(kiegeszitettAdatok);
     }, [jarmuvek, fuvarok, szervizek, dolgozok]);
 
+
+    const szurtJarmuvek = osszesJarmuadat
+        .filter(jarmu => {
+            const keresett = kereso.trim().toLowerCase();
+            return jarmu.rendszama.toLowerCase().includes(keresett) || jarmu.teljes_nev.toLowerCase().includes(keresett);
+        })
+        .sort(rendezesiFuggveny);
+                
     const tablazatGeneralo = () => {
         return(
             <>
@@ -154,19 +169,19 @@ const Vehicles = () => {
                     <thead>
                         <tr>
                             <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "rendszam")}>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                <button onClick={() => jarmuvekRendezese('s', "rendszama")}>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                             </th>
                             <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "jarmu")}>Jármű {rendezes.oszlop === "jarmu" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                <button onClick={() => jarmuvekRendezese('s', "teljes_nev")}>Jármű {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                             </th>
                             <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('i', "futott")}>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                <button onClick={() => jarmuvekRendezese('i', "futott_km")}>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                             </th>
                             <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('b', "statusz")}>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                <button onClick={() => jarmuvekRendezese('e', "statusz")}>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                             </th>
                             <th className="border border-gray-300">
-                                <button onClick={() => jarmuvekRendezese('s', "hasznalo")}>Használó {rendezes.oszlop === "hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                             </th>                            
                             <th className="border border-gray-300">Művelet_1</th>
                             <th className="border border-gray-300">Művelet_2</th>
