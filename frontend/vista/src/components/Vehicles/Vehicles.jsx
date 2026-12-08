@@ -45,10 +45,22 @@ const Vehicles = () => {
                 <td className="border border-gray-300">{jarmu.statusz}</td>
                 <td className="border border-gray-300">{jarmu.akt_hasznalo}</td>
                 <td className="border border-gray-300 text-center">
-                    <button value={jarmu.jarmu_id} onClick={() => szerkesztes(jarmu.jarmu_id)}>Szerkesztés</button>
+                    <button 
+                        value={jarmu.jarmu_id} 
+                        onClick={() => szerkesztes(jarmu.jarmu_id)}
+                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md px-3 py-2 font-medium transition duration-200"
+                    >
+                        Szerkesztés
+                    </button>
                 </td>
                 <td className="border border-gray-300 text-center">
-                    <button value={jarmu.jarmu_id} onClick={() => torles(jarmu.jarmu_id)}>Törlés</button>
+                    <button 
+                        value={jarmu.jarmu_id} 
+                        onClick={() => torles(jarmu.jarmu_id)}
+                        className="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-md px-3 py-2 font-medium transition duration-200"
+                    >
+                        Törlés
+                    </button>
                 </td>
             </tr>));
     }
@@ -144,7 +156,7 @@ const Vehicles = () => {
                 <input
                     type="text"
                     placeholder="Keresés rendszámra vagy járműre..."
-                    className="w-full md:w-1/2 border border-gray-400 px-2 mx-auto my-auto block rounded"
+                    className="w-full md:w-1/2 border border-gray-400 px-2 mx-auto my-3 block rounded"
                     value={kereso}
                     onChange={(e) => setKereso(e.target.value)}
                 />
