@@ -15,11 +15,16 @@ const Vehicles = () => {
     const [kereso, setKereso] = useState('');
     const [rendezes, setRendezes] = useState({
         oszlop: "",
-        irany: true,
+        irany: true,    // true = asc, false = desc
         tipus: "s"
     });
     const navigate = useNavigate();
-    
+
+    // ismetlodo designok
+    let tdDesign = "border border-gray-300";
+    let thDesign = "border border-gray-300 bg-gray-100";
+    let szerkesztesGombDesign = "w-full bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md px-3 py-2 font-medium transition duration-200";
+    let torlesGombDesign = "w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-md px-3 py-2 font-medium transition duration-200";
 
     const szerkesztes = (jarmu_id) => {
         navigate(`modify/${jarmu_id}`);
@@ -39,28 +44,16 @@ const Vehicles = () => {
     const jarmuvekListazasa = () => {
         return(szurtJarmuvek.map((jarmu) => 
             <tr key={jarmu.jarmu_id}>
-                <td className="border border-gray-300">{jarmu.rendszama}</td>
-                <td className="border border-gray-300">{jarmu.marka} {jarmu.tipus}</td>
-                <td className="border border-gray-300">{jarmu.futott_km} km</td>
-                <td className="border border-gray-300">{jarmu.statusz}</td>
-                <td className="border border-gray-300">{jarmu.akt_hasznalo}</td>
-                <td className="border border-gray-300 text-center">
-                    <button 
-                        value={jarmu.jarmu_id} 
-                        onClick={() => szerkesztes(jarmu.jarmu_id)}
-                        className="w-full bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300 rounded-md px-3 py-2 font-medium transition duration-200"
-                    >
-                        Szerkesztés
-                    </button>
+                <td className={tdDesign}>{jarmu.rendszama}</td>
+                <td className={tdDesign}>{jarmu.marka} {jarmu.tipus}</td>
+                <td className={tdDesign}>{jarmu.futott_km} km</td>
+                <td className={tdDesign}>{jarmu.statusz}</td>
+                <td className={tdDesign}>{jarmu.akt_hasznalo}</td>
+                <td className={`${tdDesign} text-center`}>
+                    <button onClick={() => szerkesztes(jarmu.jarmu_id)} className={szerkesztesGombDesign}>Szerkesztés</button>
                 </td>
-                <td className="border border-gray-300 text-center">
-                    <button 
-                        value={jarmu.jarmu_id} 
-                        onClick={() => torles(jarmu.jarmu_id)}
-                        className="w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-md px-3 py-2 font-medium transition duration-200"
-                    >
-                        Törlés
-                    </button>
+                <td className={`${tdDesign} text-center`}>
+                    <button onClick={() => torles(jarmu.jarmu_id)} className={torlesGombDesign}>Törlés</button>
                 </td>
             </tr>));
     }
@@ -74,8 +67,8 @@ const Vehicles = () => {
                 <div>Státusz: {jarmu.statusz}</div>
                 <div>Használó: {jarmu.akt_hasznalo}</div>
                 <div className="flex gap-2 mt-3">
-                    <button onClick={() => szerkesztes(jarmu.jarmu_id)}>Szerkesztés</button>
-                    <button onClick={() => torles(jarmu.jarmu_id)}>Törlés</button>
+                    <button onClick={() => szerkesztes(jarmu.jarmu_id)} className={szerkesztesGombDesign}>Szerkesztés</button>
+                    <button onClick={() => torles(jarmu.jarmu_id)} className={torlesGombDesign}>Törlés</button>
                 </div>
             </div>
         )
@@ -164,23 +157,23 @@ const Vehicles = () => {
                     <table className="table-auto border-separate border border-gray-400 w-3/4 margin mx-auto">
                         <thead>
                             <tr>
-                                <th className="border border-gray-300">
+                                <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('s', "rendszama")}>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                                 </th>
-                                <th className="border border-gray-300">
+                                <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('s', "teljes_nev")}>Jármű {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                                 </th>
-                                <th className="border border-gray-300">
+                                <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('i', "futott_km")}>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                                 </th>
-                                <th className="border border-gray-300">
+                                <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('e', "statusz")}>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                                 </th>
-                                <th className="border border-gray-300">
+                                <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
                                 </th>                            
-                                <th className="border border-gray-300">Művelet_1</th>
-                                <th className="border border-gray-300">Művelet_2</th>
+                                <th className={thDesign}>Művelet_1</th>
+                                <th className={thDesign}>Művelet_2</th>
                             </tr>
                         </thead>
                         <tbody>
