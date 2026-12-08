@@ -11,9 +11,11 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 
-class AuthController extends Controller {
+class AuthController extends Controller
+{
     // BEJELENKEZES
-    public function login(Request $request): JsonResponse {
+    public function login(Request $request): JsonResponse
+    {
         $request->validate([
             'email'    => ['required', 'email'],
             'password' => ['required', 'string'],
@@ -25,6 +27,10 @@ class AuthController extends Controller {
             return response()->json(['message' => 'Hibás email cím vagy jelszó.'], 401);
         }
 
+        if (! $user->aktiv) {
+            return response()->json(['message' => 'Ez a fiók inaktív, a bejelentkezés nem engedélyezett.'], 403);
+        }
+
         $token = $user->createToken('react-app')->plainTextToken;
 
         return response()->json([
@@ -33,15 +39,17 @@ class AuthController extends Controller {
             'token' => $token,
         ]);
     }
-    
+
     // FELHASZNALO ADATAI
-    public function me(Request $request): JsonResponse {
+    public function me(Request $request): JsonResponse
+    {
         return response()->json($request->user());
     }
 
 
     // KIJELENTEZES
-    public function logout(Request $request): JsonResponse {
+    public function logout(Request $request): JsonResponse
+    {
         $request->user()->currentAccessToken()->delete();
 
         return response()->json([
@@ -49,18 +57,21 @@ class AuthController extends Controller {
         ]);
     }
 
-    public function passwordGenerator() {
+    public function passwordGenerator()
+    {
         return Str::password(12, true, true, true);
     }
 
-    public function sendEmail(string $cimzett, string $tartalom) {
+    public function sendEmail(string $cimzett, string $tartalom)
+    {
         Mail::raw($tartalom, function ($tartalom) use ($cimzett) {
             $tartalom->to($cimzett)->subject('Generált jelszó a későbbi bejelentkezéshez');
         });
     }
 
     // REGISZTRACIO - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function registration(Request $request) {
+    public function registration(Request $request)
+    {
         $jog_id = $request->json('jog_id');
         $vez_eng_id = $request->json('vez_eng_id');
         $jelszo = $this->passwordGenerator();
@@ -69,47 +80,99 @@ class AuthController extends Controller {
         $ker_nev = $request->json('ker_nev');
         $vez_nev = $request->json('vez_nev');
         $this->sendEmail($email, $jelszo);
-        
+
         if (empty($jog_id) || empty($vez_eng_id) || empty($jelszo) || empty($telszam) || empty($email) || empty($ker_nev) || empty($vez_nev)) {
-            return response()->json(['valasz' => 'Hiányos adatok!'], 404, [], JSON_UNESCAPED_UNICODE); 
+            return response()->json(['valasz' => 'Hiányos adatok!'], 404, [], JSON_UNESCAPED_UNICODE);
         }
 
         User::regisztracio($jog_id, $vez_eng_id, $jelszo, $telszam, $email, $ker_nev, $vez_nev);
-        return response()->json(['valasz' => 'Dolgozó sikeresen hozzáadva a nyilvántartáshoz!'], 200, [], JSON_UNESCAPED_UNICODE); 
+        return response()->json(['valasz' => 'Dolgozó sikeresen hozzáadva a nyilvántartáshoz!'], 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     // SZEREPKOROK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function allroles() {
+    public function allroles()
+    {
         $szerepkorok = User::szerepkorok();
         return response()->json($szerepkorok, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     // JARMUVEK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function vehicles() {
+    public function vehicles()
+    {
         $jarmuvek = User::jarmuvek();
         return response()->json($jarmuvek, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     // FUVAROK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function trips() {
+    public function trips()
+    {
         $fuvarok = User::fuvarok();
         return response()->json($fuvarok, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     // SZERVEIZEK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function services() {
+    public function services()
+    {
         $szervizek = User::szervizek();
         return response()->json($szervizek, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
     // DOLGOZOK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function users() {
+    public function users()
+    {
         $dolgozok = User::dolgozok();
         return response()->json($dolgozok, 200, [], JSON_UNESCAPED_UNICODE);
     }
 
+    // DOLGOZO ADATAI - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function employee(Request $request)
+    {
+        $dolgozoId = $request->query('userId');
+        if (empty($dolgozoId)) {
+            return response()->json(['hiba' => 'Hiányzó ID'], 400, [], JSON_UNESCAPED_UNICODE);
+        }
+        $dolgozo = User::dolgozo((int) $dolgozoId);
+        if (! $dolgozo) {
+            return response()->json(['hiba' => 'A felhasználó nem található.'], 404, [], JSON_UNESCAPED_UNICODE);
+        }
+        return response()->json($dolgozo, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // JOGOSITVANY KATEGORIAK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function licensecategories()
+    {
+        $kategoriak = User::jogkat();
+        return response()->json($kategoriak, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // DOLGOZO MODOSITAS - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function modifyuser(Request $request)
+    {
+        $dolgozoId = $request->json('dolgozo_id');
+        $jog_id = $request->json('jog_id');
+        $telszam = $request->json('telszam');
+        $email = $request->json('email');
+        $ker_nev = $request->json('ker_nev');
+        $vez_nev = $request->json('vez_nev');
+        $ujJogositvany = $request->json('uj_jogositvany');
+
+        if (empty($dolgozoId) || empty($jog_id) || empty($telszam) || empty($email) || empty($ker_nev) || empty($vez_nev)) {
+            return response()->json(['valasz' => 'Hiányos adatok!'], 400, [], JSON_UNESCAPED_UNICODE);
+        }
+        if (!empty($ujJogositvany) && (empty($ujJogositvany['kat_id']) || empty($ujJogositvany['lejar_datum']))) {
+            return response()->json(['valasz' => 'Hiányos jogosítvány adatok!'], 400, [], JSON_UNESCAPED_UNICODE);
+        }
+        if (User::emailFoglalt($email, $dolgozoId)) {
+            return response()->json(['valasz' => 'Ez az e-mail cím már foglalt!'], 400, [], JSON_UNESCAPED_UNICODE);
+        }
+
+        User::dolgozomodositas($dolgozoId, $jog_id, $telszam, $email, $ker_nev, $vez_nev, $ujJogositvany);
+        return response()->json(['valasz' => 'Dolgozó adatai sikeresen módosítva!'], 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
     // FELHASZNALOTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function deleteuser(Request $request) {
+    public function deleteuser(Request $request)
+    {
         $dolgozoId = $request->json('dolgozoId');
         if (empty($dolgozoId)) {
             return response()->json(['valasz' => 'Hiba történt a törlés során!'], 404, [], JSON_UNESCAPED_UNICODE);
@@ -120,10 +183,11 @@ class AuthController extends Controller {
     }
 
     // JARMUTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function deletevehicle(Request $request) {
+    public function deletevehicle(Request $request)
+    {
         $jarmuId = $request->json('jarmuId');
         if (empty($jarmuId)) {
-            return response()->json(['valasz' => 'Hiba történt a törlés során!'], 404, [], JSON_UNESCAPED_UNICODE); 
+            return response()->json(['valasz' => 'Hiba történt a törlés során!'], 404, [], JSON_UNESCAPED_UNICODE);
         }
 
         $sikeresVoltE = User::jarmutorles($jarmuId);
@@ -131,7 +195,8 @@ class AuthController extends Controller {
     }
 
     // JARMU - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public function vehicle(Request $request) {
+    public function vehicle(Request $request)
+    {
         $jarmuId = $request->query('vehicleId');
         if (empty($jarmuId)) {
             return response()->json(['hiba' => 'Hiányzó ID'], 400);

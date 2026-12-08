@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->string('email', 255);
             $table->text('ker_nev');
             $table->text('vez_nev');
+            $table->boolean('aktiv')->default(true);
 
             $table->foreign('jog_id')->references('jog_id')->on('jog')->onDelete('restrict');
             $table->foreign('vez_eng_id')->references('vez_eng_id')->on('jogositvany')->nullOnDelete();
