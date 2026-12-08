@@ -7,13 +7,18 @@ import GetUsers from './GetUsers';
 import DeleteVehicle from "./DeleteVehicle";
 import CalculateState from "./CalculateState";
 import { useConfirm } from "./ConfirmModal";
+import StatModal from "./StatModal";
+
 
 // ismetlodo designok
 let tdDesign = "border border-gray-300 pl-2";
-let tdDesignPaddingNelkul = "border border-gray-300 p-0";
 let thDesign = "border border-gray-300 bg-gray-100";
-let szerkesztesGombDesign = "w-full bg-blue-100 hover:bg-blue-200 text-blue-700 border border-blue-300 px-3 py-2 font-medium transition duration-200";
-let torlesGombDesign = "w-full bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 px-3 py-2 font-medium transition duration-200";
+let muveletCellaDesign = "border border-gray-300 px-1 py-1 w-px whitespace-nowrap";
+let muveletSorDesign = "flex items-center justify-center gap-1";
+let muveletGombAlapDesign = "whitespace-nowrap border px-2 py-1 text-sm font-medium transition duration-200";
+let adatokGombDesign = `${muveletGombAlapDesign} bg-amber-100 hover:bg-amber-200 text-amber-800 border-amber-300`;
+let szerkesztesGombDesign = `${muveletGombAlapDesign} bg-blue-100 hover:bg-blue-200 text-blue-700 border-blue-300`;
+let torlesGombDesign = `${muveletGombAlapDesign} bg-red-50 hover:bg-red-100 text-red-700 border-red-200`;
 
 const Vehicles = () => {
     const [jarmuvek, setJarmuvek] = useState([]);
@@ -27,11 +32,18 @@ const Vehicles = () => {
         tipus: "s"
     });
     const [confirmDialog, askConfirm] = useConfirm();
+      const [open, setOpen] = useState(false);
+      const [kivalasztottJarmu, setKivalasztottJarmu] = useState(null);
     const navigate = useNavigate();
 
     const szerkesztes = (jarmu_id) => {
         navigate(`modify/${jarmu_id}`);
     }
+
+    const adatokMegjelenitese = (jarmu) => {
+        setKivalasztottJarmu(jarmu);
+        setOpen(true);
+    };
 
     const torles = async (jarmu_id) => {
         const megerositve = await askConfirm({
@@ -45,9 +57,6 @@ const Vehicles = () => {
             await DeleteVehicle(jarmu_id);
             setJarmuvek(prevJarmuvek => prevJarmuvek.filter((jarmu) => jarmu.jarmu_id != jarmu_id));
         }
-        // else {
-        //     alert("A törlési folyamat leállt!");
-        // }
     }
 
     const statusSzinezes = (statusz) => {
@@ -62,6 +71,14 @@ const Vehicles = () => {
                 return "bg-gray-200 text-gray-800";
         }
     };
+
+    const muveletGombok = (jarmu) => (
+        <div className={muveletSorDesign}>
+            <button onClick={() => adatokMegjelenitese(jarmu)} className={adatokGombDesign}>Adatok</button>
+            <button onClick={() => szerkesztes(jarmu.jarmu_id)} className={szerkesztesGombDesign}>Szerkesztés</button>
+            <button onClick={() => torles(jarmu.jarmu_id)} className={torlesGombDesign}>Törlés</button>
+        </div>
+    );
 
     const jarmuvekListazasa = () => {
         return(szurtJarmuvek.map((jarmu) => 
@@ -82,12 +99,18 @@ const Vehicles = () => {
                     />
                     {jarmu.akt_hasznalo}
                 </td>
+                <td className={muveletCellaDesign}>
+                    {muveletGombok(jarmu)}
+                </td>
+                {/* <td className={`${tdDesignPaddingNelkul} text-center h-px`}>
+                    <button onClick={() => adatokMegjelenitese(jarmu)} className={`${szerkesztesGombDesign} block h-full`}>Adatok</button>
+                </td>
                 <td className={`${tdDesignPaddingNelkul} text-center h-px`}>
                     <button onClick={() => szerkesztes(jarmu.jarmu_id)} className={`${szerkesztesGombDesign} block h-full`}>Szerkesztés</button>
                 </td>
                 <td className={`${tdDesignPaddingNelkul} text-center h-px`}>
                     <button onClick={() => torles(jarmu.jarmu_id)} className={`${torlesGombDesign} block h-full`}>Törlés</button>
-                </td>
+                </td> */}
             </tr>));
     }
 
@@ -99,10 +122,14 @@ const Vehicles = () => {
                 <div>{jarmu.futott_km} km</div>
                 <div>Státusz: {jarmu.statusz}</div>
                 <div>Használó: {jarmu.akt_hasznalo}</div>
-                <div className="flex gap-2 mt-3">
+                <div className="mt-3">
+                    {muveletGombok(jarmu)}
+                </div>
+                {/* <div className="flex gap-2 mt-3">
+                    <button onClick={() => adatokMegjelenitese(jarmu)} className={szerkesztesGombDesign}>Adatok</button>
                     <button onClick={() => szerkesztes(jarmu.jarmu_id)} className={szerkesztesGombDesign}>Szerkesztés</button>
                     <button onClick={() => torles(jarmu.jarmu_id)} className={torlesGombDesign}>Törlés</button>
-                </div>
+                </div> */}
             </div>
         )
     };
@@ -217,9 +244,11 @@ const Vehicles = () => {
                                 </th>
                                 <th className={thDesign}>
                                     <button onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
-                                </th>                            
+                                </th>
+                                <th className={thDesign}>Műveletek</th>
+                                {/* <th className={thDesign}>Adatok</th>                        
                                 <th className={thDesign}>Művelet_1</th>
-                                <th className={thDesign}>Művelet_2</th>
+                                <th className={thDesign}>Művelet_2</th> */}
                             </tr>
                         </thead>
                         <tbody>
@@ -245,6 +274,7 @@ const Vehicles = () => {
         <>
             {tablazatGeneralo()}
             {confirmDialog}
+            <StatModal isOpen={open} onClose={() => setOpen(false)} jarmu={kivalasztottJarmu}/>
         </>
     );
 }
