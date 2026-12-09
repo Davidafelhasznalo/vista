@@ -6,3 +6,4 @@ php artisan migrate:fresh --seed        <-- migrációk futattása + seederek fe
 php artisan make:seeder JarmuSeeder     <-- seeder létrehozása
 php artisan install:api                 <-- api fájl létrehozása (végpontok hozzárendelése URI-hoz)
 php artisan db:seed                     <-- seederek lefutattása (az adatbázis feltöltése tesztadatokkal)
+php artisan serve --port=9000           <-- 9000es port
