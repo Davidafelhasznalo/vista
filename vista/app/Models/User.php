@@ -173,4 +173,29 @@ class User extends Authenticatable
     public static function jarmuAdatModositas(int $jarmuId, array $jarmuAdatok) {
         return DB::table('jarmu')->where('jarmu_id', '=', $jarmuId)->update($jarmuAdatok);
     }
+
+    // KATEGORIAK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function jarmukategoriak() {
+        return DB::table('jarmukat')->select('*')->get();
+    }
+
+    // PARKOLO HELYEK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function parkoloHelyek() {
+        return DB::table('parkhely')->select('*')->get();
+    }
+
+    // PARKOLOK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function parkolok() {
+        return DB::table('parkolo')->select('*')->get();
+    }
+
+    // PARKOLO KATEGORIAK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function parkoloKategoriak() {
+        return DB::table('helykat')->select('*')->get();
+    }
+
+    // JARMU HOZZAADASA - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public static function jarmuHozzaadas(array $kapottAdatok) {
+        return DB::table('jarmu')->insert($kapottAdatok);
+    }
 }

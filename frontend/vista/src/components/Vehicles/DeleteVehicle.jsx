@@ -11,8 +11,6 @@ const DeleteVehicle = async (deleteItemId) => {
         });
         if (httpKapcsolat.ok) {
             const valasz = await httpKapcsolat.json();
-            console.log("Sikeres törlés!");
-            console.log(valasz);
         }
         else {
             console.log("Sikertelen törlés!");
