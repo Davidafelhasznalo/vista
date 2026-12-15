@@ -13,8 +13,6 @@ use Illuminate\Support\Facades\Mail;
 
 use function Termwind\parse;
 
-use function Termwind\parse;
-
 class AuthController extends Controller
 {
     // BEJELENKEZES
