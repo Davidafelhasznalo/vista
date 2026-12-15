@@ -19,6 +19,9 @@ Route::get('/parking-spots', [AuthController::class, 'parkingspots']);
 Route::get('/parking-lots', [AuthController::class, 'parkinglots']);
 Route::get('/parking-categories', [AuthController::class, 'parkingcategories']);
 Route::post('/addvehicle', [AuthController::class, 'addvehicle']);
+Route::get('/employee', [AuthController::class, 'employee']);
+Route::post('/modifyuser', [AuthController::class, 'modifyuser']);
+Route::get('/licensecategories', [AuthController::class, 'licensecategories']);
 
 // vegett utvonalak, csak bejelenkezes utan valnak elerhetove
 Route::middleware('auth:sanctum')->group(function () {  
