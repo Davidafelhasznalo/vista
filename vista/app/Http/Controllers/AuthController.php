@@ -150,4 +150,35 @@ class AuthController extends Controller {
         $sikeresseg = User::jarmuAdatModositas($jarmuId, $jarmuAdatok);
         return response()->json(['valasz'=> $sikeresseg]);
     }
+
+    // KATEGORIAK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function vehiclecategories() {
+        $kategoriak = User::jarmukategoriak();
+        return response()->json($kategoriak, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // PARKOLO HELYEK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function parkingspots() {
+        $parkolasiHelyek = User::parkoloHelyek();
+        return response()->json($parkolasiHelyek, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // PARKOLOK- meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function parkinglots() {
+        $parkolasiLokalak = User::parkolok();
+        return response()->json($parkolasiLokalak, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // PARKOLO KATEGORIAK - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function parkingcategories() {
+        $kategoriak = User::parkoloKategoriak();
+        return response()->json($kategoriak, 200, [], JSON_UNESCAPED_UNICODE);
+    }
+
+    // JARMU HOZZAADASA - meg ki kell szervezni kulon fajlba (most csak proba van)
+    public function addvehicle(Request $request) {
+        $kapottAdatok = request()->json()->all();
+        $sikeresHozzaadas = User::jarmuHozzaadas($kapottAdatok);
+        return response()->json($sikeresHozzaadas, 200, [], JSON_UNESCAPED_UNICODE);
+    }
 }

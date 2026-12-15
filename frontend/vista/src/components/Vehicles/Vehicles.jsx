@@ -28,6 +28,7 @@ let statuszBadgeStilus = {
     "Használatban": "bg-yellow-50 text-yellow-800 ring-yellow-600/20",
     "Szervízben": "bg-red-50 text-red-700 ring-red-600/20",
 };
+let ujGombDesign = "rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition duration-200 hover:bg-blue-700";
 
 const statuszBadge = (statusz, szoveg = statusz) => (
     <span className={`${statuszBadgeAlapDesign} ${statuszBadgeStilus[statusz] ?? statuszBadgeAlapStilus}`}>
@@ -213,6 +214,11 @@ const Vehicles = () => {
                         {statuszBadge("Használatban", `Használatban: ${statuszSzerintHanyDB["Használatban"] || 0}`)}
                         {statuszBadge("Szervízben", `Szervízben: ${statuszSzerintHanyDB["Szervízben"] || 0}`)}
                     </div>
+                </div>
+                <div className="mb-4 flex justify-end">
+                    <button onClick={() => navigate("add")} className={ujGombDesign}>
+                        + Új jármű
+                    </button>
                 </div>
                 <div className="hidden md:block">
                     <div className={tablaDoboz}>

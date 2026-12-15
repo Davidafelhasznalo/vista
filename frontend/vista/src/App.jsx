@@ -8,6 +8,7 @@ import Registration from './components/Registration/Registration.jsx';
 import Vehicles from './components/Vehicles/Vehicles.jsx';
 import Users from './components/Users/Users.jsx';
 import ModifyVehicle from './components/Vehicles/ModifyVehicle.jsx';
+import AddVehicle from './components/Vehicles/AddVehicle.jsx';
 
 function App() {
   return (
@@ -23,6 +24,7 @@ function App() {
               <Route path='users' element={<Users />} />
               <Route path='vehicles' element={<Vehicles />} />
               <Route path='vehicles/modify/:id' element={<ModifyVehicle />} />
+              <Route path="vehicles/add" element={<AddVehicle />} />
             </Routes>
           </div>
           <Footer />
