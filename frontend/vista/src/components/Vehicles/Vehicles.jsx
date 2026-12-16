@@ -29,6 +29,37 @@ let statuszBadgeStilus = {
     "Szervízben": "bg-red-50 text-red-700 ring-red-600/20",
 };
 let ujGombDesign = "rounded-md bg-blue-600 px-4 py-2 font-medium text-white transition duration-200 hover:bg-blue-700";
+let csontDesign = "animate-pulse rounded-md bg-gray-200";
+
+const csontSorok = [1, 2, 3, 4, 5];
+const statuszok = ["Szabad", "Használatban", "Szervízben"];
+
+const tablazatSkeleton = () => csontSorok.map((sor) => (
+    <tr key={sor}>
+        {[1, 2, 3, 4, 5].map((oszlop) => (
+            <td key={oszlop} className={tdDesign}>
+                <div className={`${csontDesign} my-1.5 mr-2 h-5`} />
+            </td>
+        ))}
+        <td className={muveletCellaDesign}>
+            <div className={muveletSorDesign}>
+                <div className={`${csontDesign} h-[30px] w-16`} />
+                <div className={`${csontDesign} h-[30px] w-24`} />
+                <div className={`${csontDesign} h-[30px] w-14`} />
+            </div>
+        </td>
+    </tr>
+));
+
+const kartyaSkeleton = () => csontSorok.map((sor) => (
+    <div key={sor} className="border border-gray-300 rounded-md p-4 mb-3 bg-white">
+        <div className={`${csontDesign} h-6 w-28`} />
+        <div className={`${csontDesign} mt-2 h-4 w-48`} />
+        <div className={`${csontDesign} mt-2 h-4 w-24`} />
+        <div className={`${csontDesign} mt-2 h-4 w-36`} />
+        <div className={`${csontDesign} mt-3 h-[30px] w-full`} />
+    </div>
+));
 
 const statuszBadge = (statusz, szoveg = statusz) => (
     <span className={`${statuszBadgeAlapDesign} ${statuszBadgeStilus[statusz] ?? statuszBadgeAlapStilus}`}>
@@ -50,6 +81,8 @@ const Vehicles = () => {
     const [confirmDialog, askConfirm] = useConfirm();
     const [open, setOpen] = useState(false);
     const [kivalasztottJarmu, setKivalasztottJarmu] = useState(null);
+    const [betolt, setBetolt] = useState(true);
+    const [hiba, setHiba] = useState("");
     const navigate = useNavigate();
 
     const szerkesztes = (jarmu_id) => {
@@ -84,7 +117,7 @@ const Vehicles = () => {
     );
 
     const jarmuvekListazasa = () => {
-        return(szurtJarmuvek.map((jarmu) => 
+        return (szurtJarmuvek.map((jarmu) =>
             <tr key={jarmu.jarmu_id}>
                 <td className={tdDesign}>{jarmu.rendszama}</td>
                 <td className={tdDesign}>{jarmu.marka} {jarmu.tipus}</td>
@@ -132,7 +165,7 @@ const Vehicles = () => {
         let eredmeny;
         if (tipus === "i") {
             eredmeny = Number(a[oszlop]) - Number(b[oszlop]);
-        } 
+        }
         else if (tipus === "e") {
             const statuszRangsor = {
                 "Szabad": 1,
@@ -146,30 +179,34 @@ const Vehicles = () => {
         }
         return irany ? eredmeny : -eredmeny;
     };
-    
+
     const jarmuvekRendezese = (tipus, oszlop) => {
         const ujIrany = (rendezes.oszlop === oszlop) ? !rendezes.irany : true;
-        setRendezes({ 
-            oszlop, 
-            irany: ujIrany, 
-            tipus 
+        setRendezes({
+            oszlop,
+            irany: ujIrany,
+            tipus
         });
     };
-                
+
+    const rendezesNyil = (oszlop) => rendezes.oszlop === oszlop ? (rendezes.irany ? "▲" : "▼") : "";
+
     useEffect(() => {
         const betoltes = async () => {
-            const jarmuAdatok = await GetVehicles();
-            setJarmuvek(jarmuAdatok);
-            const fuvarAdatok = await GetTrips();
-            setFuvarok(fuvarAdatok);
-            const szervizAdatok = await GetServices();
-            setSzervizek(szervizAdatok);
-            const dolgozoAdatok = await GetUsers();
-            setDolgozok(dolgozoAdatok);
+            try {
+                setJarmuvek(await GetVehicles());
+                setFuvarok(await GetTrips());
+                setSzervizek(await GetServices());
+                setDolgozok(await GetUsers());
+            } catch {
+                setHiba("Nem sikerült betölteni az adatokat.");
+            } finally {
+                setBetolt(false);
+            }
         };
         betoltes();
     }, []);
-                
+
     const osszesJarmuadat = useMemo(() => {
         return jarmuvek.map(jarmu => {
             const aktStatusz = CalculateState(jarmu, fuvarok, szervizek, dolgozok);
@@ -197,11 +234,12 @@ const Vehicles = () => {
             return rendszam.includes(keresett) || nev.includes(keresett);
         })
         .sort((a, b) => rendezesiFuggveny(a, b));
-                
+
     const tablazatGeneralo = () => {
-        return(
+        return (
             <div className={konteneDesign}>
                 <div className="mb-4 flex flex-col items-center gap-3">
+                    {hiba && <div className="text-red-700">{hiba}</div>}
                     <input
                         type="text"
                         placeholder="Keresés rendszámra vagy járműre..."
@@ -210,9 +248,13 @@ const Vehicles = () => {
                         onChange={(e) => setKereso(e.target.value)}
                     />
                     <div className="flex flex-wrap justify-center gap-2">
-                        {statuszBadge("Szabad", `Szabad: ${statuszSzerintHanyDB["Szabad"] || 0}`)}
-                        {statuszBadge("Használatban", `Használatban: ${statuszSzerintHanyDB["Használatban"] || 0}`)}
-                        {statuszBadge("Szervízben", `Szervízben: ${statuszSzerintHanyDB["Szervízben"] || 0}`)}
+                        {betolt
+                            ? statuszok.map((statusz) => <div key={statusz} className={`${csontDesign} h-6 w-28`} />)
+                            : statuszok.map((statusz) => (
+                                <span key={statusz}>
+                                    {statuszBadge(statusz, `${statusz}: ${statuszSzerintHanyDB[statusz] || 0}`)}
+                                </span>
+                            ))}
                     </div>
                 </div>
                 <div className="mb-4 flex justify-end">
@@ -226,73 +268,73 @@ const Vehicles = () => {
                             <thead>
                                 <tr>
                                     <th className={thDesign} onClick={() => jarmuvekRendezese('s', "rendszama")}>
-                                        <button>Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                        <button>Rendszám {rendezesNyil("rendszama")}</button>
                                     </th>
                                     <th className={thDesign} onClick={() => jarmuvekRendezese('s', "teljes_nev")}>
-                                        <button>Jármű {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                        <button>Jármű {rendezesNyil("teljes_nev")}</button>
                                     </th>
                                     <th className={thDesign} onClick={() => jarmuvekRendezese('i', "futott_km")}>
-                                        <button>Futott {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                        <button>Futott {rendezesNyil("futott_km")}</button>
                                     </th>
-                                    <th className={thDesign} onClick={() => jarmuvekRendezese('s', "statusz")}>
-                                        <button>Státusz {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                    <th className={thDesign} onClick={() => jarmuvekRendezese('e', "statusz")}>
+                                        <button>Státusz {rendezesNyil("statusz")}</button>
                                     </th>
                                     <th className={thDesign} onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}>
-                                        <button>Használó {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}</button>
+                                        <button>Használó {rendezesNyil("akt_hasznalo")}</button>
                                     </th>
                                     <th className={thDesign}>Műveletek</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {jarmuvekListazasa()}
+                                {betolt ? tablazatSkeleton() : jarmuvekListazasa()}
                             </tbody>
                         </table>
                     </div>
                 </div>
                 <div className="block md:hidden">
                     <div className="mb-3 flex flex-col gap-1">
-                        <button 
+                        <button
                             onClick={() => jarmuvekRendezese('s', "rendszama")}
                             className={rendezes.oszlop === "rendszama" ? "text-red-700" : ""}
                         >
-                            Rendszám {rendezes.oszlop === "rendszama" ? (rendezes.irany ? "▲" : "▼") : ""}
+                            Rendszám {rendezesNyil("rendszama")}
                         </button>
-                        <button 
+                        <button
                             onClick={() => jarmuvekRendezese('s', "teljes_nev")}
                             className={rendezes.oszlop === "teljes_nev" ? "text-red-700" : ""}
                         >
-                            Jármű rendezése {rendezes.oszlop === "teljes_nev" ? (rendezes.irany ? "▲" : "▼") : ""}
+                            Jármű rendezése {rendezesNyil("teljes_nev")}
                         </button>
-                        <button 
+                        <button
                             onClick={() => jarmuvekRendezese('i', "futott_km")}
                             className={rendezes.oszlop === "futott_km" ? "text-red-700" : ""}
                         >
-                            Futott km rendezése {rendezes.oszlop === "futott_km" ? (rendezes.irany ? "▲" : "▼") : ""}
+                            Futott km rendezése {rendezesNyil("futott_km")}
                         </button>
-                        <button 
+                        <button
                             onClick={() => jarmuvekRendezese('e', "statusz")}
                             className={rendezes.oszlop === "statusz" ? "text-red-700" : ""}
                         >
-                            Státusz rendezése {rendezes.oszlop === "statusz" ? (rendezes.irany ? "▲" : "▼") : ""}
+                            Státusz rendezése {rendezesNyil("statusz")}
                         </button>
-                        <button 
+                        <button
                             onClick={() => jarmuvekRendezese('s', "akt_hasznalo")}
                             className={rendezes.oszlop === "akt_hasznalo" ? "text-red-700" : ""}
                         >
-                            Használó rendezése {rendezes.oszlop === "akt_hasznalo" ? (rendezes.irany ? "▲" : "▼") : ""}
+                            Használó rendezése {rendezesNyil("akt_hasznalo")}
                         </button>
                     </div>
-                    {szurtJarmuvek.map(jarmuKartya)}
+                    {betolt ? kartyaSkeleton() : szurtJarmuvek.map(jarmuKartya)}
                 </div>
             </div>
         );
     }
 
-    return(
+    return (
         <>
             {tablazatGeneralo()}
             {confirmDialog}
-            <StatModal isOpen={open} onClose={() => setOpen(false)} jarmu={kivalasztottJarmu}/>
+            <StatModal isOpen={open} onClose={() => setOpen(false)} jarmu={kivalasztottJarmu} />
         </>
     );
 }
