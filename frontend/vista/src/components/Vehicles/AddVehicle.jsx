@@ -18,11 +18,8 @@ let gombSorDesign = "mt-6 grid grid-cols-2 gap-3";
 let megseGombDesign = "h-10 w-full rounded-md border border-gray-300 bg-gray-100 font-medium text-gray-700 transition duration-200 hover:bg-gray-200";
 let mentesGombDesign = "h-10 w-full rounded-md bg-gray-800 font-medium text-white transition duration-200 hover:bg-gray-700 disabled:opacity-50";
 
-
-
 const uzemanyagLista = ["dízel", "benzin", "elektromos"];
 const beviteliTipus = { text: "text", date: "date", int: "number", float: "number" };
-
 const mezok = [
     { mezonev: "rendszama",         cim: "Rendszám",                tipus: "text",      minHossz: 4, maxHossz: 15,  opcionalis: false, helykitolto: "pl. ABC-123" },
     { mezonev: "marka",             cim: "Márka",                   tipus: "text",      minHossz: 2, maxHossz: 50,  opcionalis: false, helykitolto: "pl. MERCEDES-BENZ" },
@@ -184,7 +181,9 @@ const AddVehicle = () => {
 
         const uzenetek = hibakKeresese(ertekek);
         setHibak(uzenetek);
-        if (Object.keys(uzenetek).length > 0) return;
+        if (Object.keys(uzenetek).length > 0) {
+            return;
+        }
 
         const adat = Object.fromEntries(
             mezok
@@ -199,7 +198,8 @@ const AddVehicle = () => {
         try {
             await CreateVehicle(adat);
             navigate("/vehicles");
-        } finally {
+        } 
+        finally {
             setMentesFolyamatban(false);
         }
     };

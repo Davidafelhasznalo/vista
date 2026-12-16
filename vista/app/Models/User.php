@@ -98,9 +98,8 @@ class User extends Authenticatable
     }
 
     // DOLGOZOK - meg ki kell szervezni kulon fajlba (most csak proba van)
-    public static function dolgozok()
-    {
-        return DB::table('dolgozo')->select('dolgozo_id', 'jog_id', 'vez_eng_id', 'telszam', 'email', 'ker_nev', 'vez_nev', 'aktiv')->get(); // mar nem adja vissza a jelszo hash-t
+    public static function dolgozok() {
+        return DB::table('dolgozo')->select('*')->get();
     }
 
     // FELHASZNALOTORLES - meg ki kell szervezni kulon fajlba (most csak proba van)
