@@ -4,21 +4,22 @@ const SendRegistration = async (registrationData) => {
             method: 'POST',
             headers: {
                 'Accept': 'application/json',
-                'Content-Type': 'application/json'   
+                'Content-Type': 'application/json'
             },
             body: JSON.stringify(registrationData)
         });
+        const valasz = await httpKapcsolat.json();
+
         if (httpKapcsolat.ok) {
-            const valasz = await httpKapcsolat.json();
-            console.log("Sikeres bejelentkezés!");
-            console.log(valasz);
+            return { ok: true, uzenet: valasz.valasz };
         }
         else {
-            console.log("Sikertelen bejelentkezés!");
+            return { ok: false, uzenet: valasz.valasz || "Sikertelen regisztráció!" };
         }
-    } 
+    }
     catch (error) {
         console.log(error);
+        return { ok: false, uzenet: "Nem sikerült kapcsolódni a szerverhez." };
     }
 }
 
